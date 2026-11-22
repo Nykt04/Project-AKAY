@@ -1,5 +1,5 @@
-import type { Edge, FloorId, HotelGraph, MapNode, PathKind, WalkableArea } from './types';
-import type { Building, BuildingFloor } from './buildings';
+import type { Edge, FloorId, HotelGraph, MapNode, PathKind, WalkableArea } from '../types';
+import type { Building, BuildingFloor } from '../buildings';
 
 export const MALL_SCALE = 20; // 20 px per meter
 export const MALL_SHEET_W = 80; // 80 meters width
@@ -212,6 +212,9 @@ mn('pwd-parking-1', 'Accessible Parking Bay 1 (PWD)', 0, 20, 56, 'parking');
 mn('pwd-parking-2', 'Accessible Parking Bay 2 (PWD)', 0, 24, 56, 'parking');
 mn('pwd-loading-zone', 'PWD Passenger Drop-off Zone', 0, 78, 30, 'parking');
 
+// [DECISION INPUT: NORTH ENTRANCE STEPS VS. 1:12 RAMP]
+// Steps (`stairs`, `accessible: false`, 4.0 m) beat the 1:12 ramp (`accessible: true`, 5.0 m) in shortest mode,
+// while accessible mode prunes stairs and forces the step-free ramp branch.
 me('main-entrance-north', 'north-steps-top');
 me('north-steps-top', 'north-steps-bot', 'stairs', false, 4.0);
 me('north-steps-bot', 'f0-north-foyer');
@@ -258,7 +261,9 @@ for (const fl of [0, 1, 2] as const) {
   me(`lift-east-${fl}`, `f${fl}-ecore-71_5`);
   chain([`f${fl}-spine-east-j`, `f${fl}-ecore-59_5`, `f${fl}-ecore-67_5`, `f${fl}-ecore-71_5`]);
 
-  // Inter-floor linkages (aligned (x, y) coordinates across floors)
+  // [DECISION INPUT: INTER-FLOOR VERTICAL CIRCULATION]
+  // Escalators (`kind: 'stairs'`, 4.5 m) and fire stairs (8.0 m) are `accessible = false`, so accessible mode
+  // excludes them and routes step-free users strictly through the three elevators (6.0 m, `accessible = true`).
   if (fl > 0) {
     const prev = (fl - 1) as FloorId;
     me(`lift-scenic-${prev}`, `lift-scenic-${fl}`, 'elevator', true, 6.0);

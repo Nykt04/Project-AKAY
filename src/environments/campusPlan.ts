@@ -1,5 +1,5 @@
-import type { Building, BuildingFloor } from './buildings';
-import type { Edge, FloorId, HotelGraph, MapNode, PathKind, WalkableArea } from './types';
+import type { Building, BuildingFloor } from '../buildings';
+import type { Edge, FloorId, HotelGraph, MapNode, PathKind, WalkableArea } from '../types';
 
 export const CAMPUS_SCALE = 20;
 const SHEET_W = 72;
@@ -221,7 +221,8 @@ addEdge('roof-stairs--open', 'roof-jct-stairs', 'roof-jct-open', 'corridor', tru
 addEdge('roof-open--spur', 'roof-jct-open', 'b1-roof-open', 'corridor', true);
 addEdge('roof-open--garden', 'roof-jct-open', 'b1-roof-garden', 'corridor', true);
 
-// Vertical stacked elevators & stairs
+// [DECISION INPUT: BUILDING 1 (1F-4F) & BUILDING 2 (1F-3F) VERTICAL LINKS]
+// Stairs are tagged `accessible = false` (pruned in `accessible` mode), while elevators are tagged `accessible = true`.
 for (const b of [1, 2] as const) {
   const topFloor = b === 1 ? 3 : 2;
   for (let f = 0; f < topFloor; f++) {
@@ -246,14 +247,14 @@ const exteriorNodes: MapNode[] = [
 ];
 for (const n of exteriorNodes) addNode(n);
 
-// B1 entrance -> steps (not accessible) + parallel West 1:12 ramp (accessible)
+// [DECISION INPUT: EXTERIOR STEPS VS. PARALLEL BP 344 1:12 RAMPS]
+// Both wings pair shorter entrance steps (`stairs`, `accessible = false`) with parallel 1:12 ramps (`ramp`, `accessible = true`).
 addEdge('b1-door--landing', 'b1-lobby-0', 'b1-landing-top', 'corridor', true);
 addEdge('b1-landing--steps', 'b1-landing-top', 'b1-stairs-bot', 'stairs', false);
 addEdge('b1-landing--ramp-top', 'b1-landing-top', 'b1-ramp-top', 'corridor', true);
 addEdge('b1-ramp-1-12', 'b1-ramp-top', 'b1-ramp-bot', 'ramp', true);
 addEdge('b1-ramp--walk', 'b1-ramp-bot', 'b1-ramp-walk', 'corridor', true);
 
-// B2 entrance -> steps (not accessible) + parallel East 1:12 ramp (accessible)
 addEdge('b2-door--landing', 'b2-lobby-0', 'b2-landing-top', 'corridor', true);
 addEdge('b2-landing--steps', 'b2-landing-top', 'b2-stairs-bot', 'stairs', false);
 addEdge('b2-landing--ramp-top', 'b2-landing-top', 'b2-ramp-top', 'corridor', true);

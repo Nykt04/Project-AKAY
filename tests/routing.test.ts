@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hotel, facilities } from '../src/hotel.ts';
+import { hotel, facilities } from '../src/environments/hotel.ts';
 import { findRoute, validateGraph, type TraceStep } from '../src/routing.ts';
 import { routeDirections } from '../src/directions.ts';
 import { applyClosures } from '../src/closures.ts';
 import { runScenarios, routeInvariant } from '../src/scenarios.ts';
 import { edgeGeometry, segmentIsWalkable } from '../src/geometry.ts';
-import { civicRooms, civicDimensions, renderFloorSvg, floorSvgDataUrl, px } from '../src/civicPlan.ts';
+import { civicRooms, civicDimensions, renderFloorSvg, floorSvgDataUrl, px } from '../src/environments/civicPlan.ts';
 import type { HotelGraph } from '../src/types.ts';
 
 test('civic plan stacks 2nd and 3rd floor restrooms identically and encodes metric dimension lines in SVG', () => {
@@ -212,6 +212,22 @@ test('Dijkstra trace records settled nodes in non-decreasing distance order and 
   for (let i = 1; i < trace.length; i++) assert.ok(trace[i].distance >= trace[i - 1].distance);
   const steps = routeDirections(route, hotel);
   assert.deepEqual(steps.flatMap(s => s.edgeIds), route.edgeIds);
+
+  const floatGraph: HotelGraph = {
+    nodes: [
+      { id: 'a', name: 'Lobby', floor: 0, x: 0, y: 0 },
+      { id: 'b', name: 'Lift 1F', floor: 0, x: 10, y: 10 },
+      { id: 'c', name: 'Hall 2F', floor: 1, x: 10, y: 10 },
+    ],
+    edges: [
+      { id: 'ab', from: 'a', to: 'b', distance: 14.1421356, kind: 'elevator', accessible: true, traversable: true },
+      { id: 'bc', from: 'b', to: 'c', distance: 14.1421356, kind: 'corridor', accessible: true, traversable: true },
+    ],
+  };
+  const floatRoute = findRoute(floatGraph, 'a', 'c', 'accessible');
+  const floatSteps = routeDirections(floatRoute, floatGraph);
+  assert.equal(floatSteps[1].detail, '14.14 m of mapped vertical travel.');
+  assert.equal(floatSteps[2].detail, 'Continue 14.14 m to your destination.');
 });
 
 test('closing the 1st-to-2nd floor elevator removes accessible upper-floor routes while leaving 1st floor routes intact', () => {

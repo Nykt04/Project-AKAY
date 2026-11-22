@@ -84,7 +84,7 @@ components:
 
 A formal but welcoming hotel wayfinding interface, with ivory paper, evergreen actions, serif headings and restrained brass details. The user's selected Concierge Desk layout remains authoritative: route controls sit to the left of a large architectural map on desktop. Their subsequent request for icons and skeuomorphism supersedes the original reference's flat material treatment.
 
-The current system is extracted from `src/styles.css` and its later material layer, `src/concierge.css`. Typography and geometry stay readable while inset fields, beveled buttons and framed paper surfaces suggest a physical reception desk. These are implemented tokens, not a claim that every accessibility or reference-fidelity check has passed.
+The current system is extracted from `src/studio.css`, `src/usability.css`, `src/setup.css`, `src/features.css`, and `src/concierge.css`. Typography and geometry stay readable while inset fields, beveled buttons and framed paper surfaces suggest a physical reception desk. These are implemented tokens, not a claim that every accessibility or reference-fidelity check has passed.
 
 **Key Characteristics:**
 - Serif hierarchy with compact sans-serif operational text.
@@ -121,7 +121,7 @@ Desktop uses `minmax(330px,29%) minmax(0,1fr)` for the route column and map. At 
 
 At 760px and below the layout becomes a vertical flow: introduction and route form, map, route comparison and directions, then the supporting note. Form gutters are 22px; map gutters are 15px. Route choices remain two columns. The header wraps navigation beneath the wordmark. At 370px and below the demo label hides. These are implemented breakpoints; the current phone screenshot is not proof of a particular CSS viewport width.
 
-Keep the map's `1000/760` aspect ratio, coordinate system and independent label positions. Material refinements must not alter route geometry or make guest rooms into corridor shortcuts.
+Keep each sample's metric SVG coordinate plane (`1200×1000` Civic Center, `1600×1200` Regional Shopping Mall, `1440×800` Multi-Building Campus at `20 px/m`) and independent label positions (`labelX`/`labelY`). Material refinements must not alter route geometry or make guest rooms into corridor shortcuts.
 
 ## Elevation & Depth
 

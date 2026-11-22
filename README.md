@@ -1,6 +1,6 @@
 # Project AKAY — Accessibility-Aware Indoor Facility Finder System Using Dijkstra’s Algorithm
 
-A React + TypeScript + Vite general-use indoor navigation system (*akay* in Tagalog means to guide or assist; **AKAY** is not an abbreviation). Real Dijkstra routing compares shortest traversable paths against BP 344-aligned step-free routes across built-in sample establishments (`Civic Center`, `Regional Commercial Mall (BP 344)`, `Multi-Building Campus (BP 344)`) and custom user-uploaded floor plans.
+A React + TypeScript + Vite general-use indoor navigation system (*akay* in Tagalog means to guide or assist; **AKAY** is not an abbreviation). Real Dijkstra routing compares shortest traversable paths against BP 344-aligned step-free routes across built-in sample establishments (`Civic Center`, `Regional Shopping Mall (BP 344 Compliant)`, `Multi-Building Campus (BP 344)`) and custom user-uploaded floor plans.
 
 ## Use the map studio
 
@@ -29,7 +29,7 @@ Floor images and graphs are saved in IndexedDB in this browser on this origin. L
 
 ## Research demonstration
 
-- Switch between built-in samples (`Civic Center`, `Regional Commercial Mall (BP 344)`, `Multi-Building Campus (BP 344)`) to compare shortest stair/escalator paths against elevator/ramp routes.
+- Switch between built-in samples (`Civic Center`, `Regional Shopping Mall (BP 344 Compliant)`, `Multi-Building Campus (BP 344)`) to compare shortest stair/escalator paths against elevator/ramp routes.
 - Create a second establishment and explain scan → correction → calibration → access review.
 - Switch to the reviewed establishment's guest view and compare routes.
 - Open Research view to inspect the current graph and measured computation time.
@@ -60,7 +60,7 @@ Vite normally serves http://localhost:5173/. Production check: `npm run build`; 
 
 Validation commands: `npm test`, `npm run typecheck`, `npm run build`, `npm run test:sites`.
 
-Performance check: `npm run benchmark` measures a fixed 500-node / 1,469-edge route and a synthetic 144 × 120 pixel local scan. It uses five warm-ups and 30 recorded runs, reporting median and nearest-rank p95. These measurements include route validation but exclude rendering, image decoding, worker messaging and cloud AI. See [performance measurements](docs/performance.md) for the recorded baseline and limitations.
+Performance check: `npm run benchmark` measures a fixed 500-node / 1,469-edge route and a synthetic 144 × 120 pixel local scan. It uses five warm-ups and 30 recorded runs, reporting median and nearest-rank p95. These measurements include route validation but exclude rendering, image decoding, worker messaging and cloud AI. See [performance measurements](docs/technical/performance.md) for the recorded baseline and limitations.
 
 The Sites wrapper is preserved. Production output includes `dist/client/index.html`, `dist/server/index.js` and `dist/.openai/hosting.json`.
 

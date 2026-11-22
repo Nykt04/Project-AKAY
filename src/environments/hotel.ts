@@ -1,4 +1,4 @@
-import type { Edge, FloorId, HotelGraph, MapNode, PathKind } from './types';
+import type { Edge, FloorId, HotelGraph, MapNode, PathKind } from '../types';
 import { walkableAreas } from './walkable';
 import { METERS_PER_PIXEL, px } from './civicPlan';
 

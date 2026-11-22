@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createScanService, createScanHandler } from '../server/scan-service.mjs';
+import { createScanService, createScanHandler, graphSchema } from '../server/scan-service.mjs';
 import { Readable } from 'node:stream';
 
 const env={GEMINI_API_KEY:'test-key-never-real',AI_SCAN_ACCESS_CODE:'test-staff-code-12345'};
@@ -68,4 +68,8 @@ test('HTTP adapter parses JSON and returns a no-store configuration error withou
   let status,body;const headers={};const res={setHeader:(key,value)=>headers[key]=value,set statusCode(value){status=value;},end:value=>body=JSON.parse(value)};
   await createScanHandler({env:{}})(req,res);
   assert.equal(status,503);assert.match(body.error,/not configured/);assert.equal(headers['Cache-Control'],'no-store');
+});
+test('AI schema exposes all general venue categories including library, office, shop and parking',()=>{
+  const enumValues=graphSchema.properties.nodes.items.properties.category.enum;
+  for(const cat of ['library','office','shop','parking']){assert.ok(enumValues.includes(cat),`missing schema category ${cat}`);}
 });

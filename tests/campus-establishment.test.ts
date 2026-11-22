@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   BUILT_IN_SAMPLES,
+  BuildingContext,
   buildingData,
   campusBuilding,
   mallBuilding,
@@ -12,8 +13,10 @@ import {
   sampleEstParam,
   sampleMatchesEst,
 } from '../src/buildings';
-import { CAMPUS_SCALE, campusFloors, campusGraph } from '../src/campusPlan';
+import { CAMPUS_SCALE, campusFloors, campusGraph } from '../src/environments/campusPlan';
 import { applyClosures, closureLabel } from '../src/closures';
+import { routeDirections } from '../src/directions';
+import { HotelMap } from '../src/HotelMap';
 import { Workspace } from '../src/Workspace';
 import { findRoute, validateGraph } from '../src/routing';
 import { edgeGeometry } from '../src/geometry';
@@ -124,7 +127,7 @@ test('shortest vs accessible routing uses 1:12 ramps and elevators step-free ins
   assert.ok(b1Acc.edgeIds.every(id => edgeById[id].kind !== 'stairs'));
   assert.ok(b1Acc.edgeIds.some(id => edgeById[id].kind === 'ramp'));
   assert.ok(b1Acc.edgeIds.some(id => edgeById[id].kind === 'elevator'));
-  assert.ok(b1Short.distance < b1Acc.distance);
+  assert.ok(b1Short.distance !== null && b1Acc.distance !== null && b1Short.distance < b1Acc.distance);
 
   // PWD Parking -> B2 2F Computer Laboratory
   const b2Short = findRoute(campusGraph, 'campus-pwd-parking', 'b2-computer-lab', 'shortest');
@@ -268,5 +271,42 @@ test('facility pill anchors on each floor separate adjacent room labels vertical
         }
       }
     }
+  }
+});
+
+test('Computer Laboratory (B2 2F) to B1 classrooms targets Building 1 on 2F and merges multi-floor vertical steps to 3F', () => {
+  const { nodeById, edgeById } = buildingData(campusBuilding);
+
+  for (const mode of ['accessible', 'shortest'] as const) {
+    const core = mode === 'accessible' ? 'b1 elevator' : 'b1 stairs';
+    const r201 = findRoute(campusGraph, 'b2-computer-lab', 'b1-201', mode);
+    assert.equal(r201.status, 'found');
+    const s201 = routeDirections(r201, campusGraph, campusFloors);
+    assert.deepEqual(s201.flatMap(s => s.edgeIds), r201.edgeIds);
+
+    const arrival2fTransfer = s201.at(-2)!;
+    const arriveB1 = s201.at(-1)!;
+    assert.equal(arrival2fTransfer.floor, 1);
+    assert.ok(arrival2fTransfer.title.includes(core), `expected ${core} in ${arrival2fTransfer.title}`);
+    assert.equal(arriveB1.floor, 1);
+    for (const id of arriveB1.edgeIds) {
+      const e = edgeById[id];
+      assert.ok(nodeById[e.from].x < 40 * CAMPUS_SCALE && nodeById[e.to].x < 40 * CAMPUS_SCALE);
+    }
+
+    const transferHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: campusBuilding },
+      createElement(HotelMap, { floor: 1, onFloor: () => {}, route: r201, alternative: null, onDestination: () => {}, focusEdgeIds: arrival2fTransfer.edgeIds })));
+    const focusNodeMatch = transferHtml.match(/<circle cx="([\d.]+)" cy="[\d.]+" r="12" class="focus-node"/);
+    assert.ok(focusNodeMatch && Number(focusNodeMatch[1]) < 40 * CAMPUS_SCALE, 'expected focus-node on Building 1 2F transfer core');
+
+    const r301 = findRoute(campusGraph, 'b2-computer-lab', 'b1-301', mode);
+    assert.equal(r301.status, 'found');
+    const s301 = routeDirections(r301, campusGraph, campusFloors);
+    assert.deepEqual(s301.flatMap(s => s.edgeIds), r301.edgeIds);
+    const mergedUp = s301.filter(s => (s.kind === 'elevator' || s.kind === 'stairs') && s.title.includes(core));
+    assert.equal(mergedUp.length, 1);
+    assert.equal(mergedUp[0].floor, 2);
+    assert.equal(mergedUp[0].edgeIds.length, 2);
+    assert.ok(!s301.some((s, i) => i > 0 && s.floor === 1 && s.title.includes(core)));
   }
 });

@@ -1,12 +1,12 @@
 import { createContext, useContext, useMemo } from 'react';
-import { hotel, floors as sampleFloors } from './hotel';
-import { floorSvgDataUrl, METERS_PER_PIXEL, PLAN_HEIGHT, PLAN_WIDTH } from './civicPlan';
-import { mallBuilding } from './mallPlan';
-import { campusBuilding } from './campusPlan';
+import { hotel, floors as sampleFloors } from './environments/hotel';
+import { floorSvgDataUrl, METERS_PER_PIXEL, PLAN_HEIGHT, PLAN_WIDTH } from './environments/civicPlan';
+import { mallBuilding } from './environments/mallPlan';
+import { campusBuilding } from './environments/campusPlan';
 import type { HotelGraph, MapNode, Edge } from './types';
 
-export { mallBuilding } from './mallPlan';
-export { campusBuilding } from './campusPlan';
+export { mallBuilding } from './environments/mallPlan';
+export { campusBuilding } from './environments/campusPlan';
 
 export interface BuildingFloor {
   id: number; name: string; short: string; description: string;

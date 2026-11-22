@@ -2,13 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { App } from '../src/App';
+import { HotelMap, pickMenuClasses } from '../src/HotelMap';
 import { FloorPlanStudio } from '../src/FloorPlanStudio';
 import { LocationPicker } from '../src/LocationPicker';
 import { initialSetupStage, setupReadiness } from '../src/setupFlow';
-import { BuildingContext, type Building } from '../src/buildings';
+import { ALL_BUILT_IN_SAMPLES, BuildingContext, isBuiltInSample, resolveBuiltInSample, sampleBuilding, mallBuilding, campusBuilding, type Building } from '../src/buildings';
+import { NODE_CATEGORIES, type RouteResult } from '../src/types';
 import { Workspace, SystemLoader, formatDocumentTitle } from '../src/Workspace';
 import { ResearchView, buildResearchExport } from '../src/ResearchView';
+import { StartPointSheet } from '../src/StaffTools';
 
 const building:Building={id:'office',name:'Civic Center',status:'ready',updatedAt:'2026-10-14T00:00:00.000Z',floors:[{id:7,name:'East wing',short:'E',description:'Uploaded floor plan',image:'data:image/png;base64,fixture',width:900,height:300,metersPerPixel:.1}],graph:{nodes:[{id:'a',name:'Main entry',floor:7,x:50,y:50,facility:true,category:'entrance'},{id:'b',name:'Service desk',floor:7,x:150,y:50,facility:true,category:'reception'}],edges:[{id:'ab',from:'a',to:'b',kind:'corridor',distance:10,accessible:true,traversable:true,reviewed:true}]}};
 test('default Civic Center sample renders 1200x1000 metric floor plan, Project AKAY brand and dynamic hero',()=>{
@@ -151,4 +155,145 @@ test('document title helper trims whitespace-only establishment names to Project
   assert.equal(formatDocumentTitle(''), 'New establishment · Project AKAY');
   assert.equal(formatDocumentTitle('   '), 'New establishment · Project AKAY');
   assert.equal(formatDocumentTitle('North Wing'), 'North Wing · Project AKAY');
+});
+
+test('map renders compact label markup, edge alignment classes and Labels toggle off by default in guest view', () => {
+  const edgeBuilding: Building = {
+    ...building,
+    floors: [{ ...building.floors[0], width: 1000, height: 500 }],
+    graph: {
+      nodes: [
+        { id: 'north', name: 'North Gate', floor: 7, x: 50, y: 25, facility: true, category: 'entrance' },
+        { id: 'east', name: 'East Gate', floor: 7, x: 950, y: 250, facility: true, category: 'entrance' },
+      ],
+      edges: [{ id: 'ne', from: 'north', to: 'east', kind: 'corridor', distance: 10, accessible: true, traversable: true, reviewed: true }],
+    },
+  };
+  const guestHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: edgeBuilding },
+    createElement(HotelMap, { floor: 7, onFloor: () => {}, route: null, alternative: null, onDestination: () => {} })));
+  assert.ok(guestHtml.includes('class="labels-toggle"'));
+  assert.ok(guestHtml.includes('aria-pressed="false"'));
+  assert.ok(!guestHtml.includes('show-all-labels'));
+  assert.ok(guestHtml.includes('class="map-label-text">North Gate</span>'));
+  assert.ok(guestHtml.includes('flip-below'));
+  assert.ok(guestHtml.includes('align-left'));
+  assert.ok(guestHtml.includes('align-right'));
+
+  const researchHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: edgeBuilding },
+    createElement(HotelMap, { floor: 7, onFloor: () => {}, route: null, alternative: null, onDestination: () => {}, research: true })));
+  assert.ok(!researchHtml.includes('labels-toggle'));
+  assert.ok(!researchHtml.includes('class="map-label '));
+});
+
+test('nearby start and destination endpoints separate horizontally so pills do not overlap', () => {
+  const closeBuilding: Building = {
+    ...building,
+    floors: [{ ...building.floors[0], width: 1000, height: 600 }],
+    graph: {
+      nodes: [
+        { id: 's', name: 'Scenic Glass Elevator', floor: 7, x: 460, y: 300, labelX: 460, labelY: 280, facility: true, category: 'elevator' },
+        { id: 'e', name: 'Criss-Cross Escalator Bank', floor: 7, x: 400, y: 280, labelX: 400, labelY: 260, facility: true, category: 'stairs' },
+      ],
+      edges: [{ id: 'se', from: 's', to: 'e', kind: 'corridor', distance: 6, accessible: true, traversable: true, reviewed: true }],
+    },
+  };
+  const html = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: closeBuilding },
+    createElement(HotelMap, {
+      floor: 7,
+      onFloor: () => {},
+      route: { status: 'found', mode: 'accessible', nodeIds: ['s', 'e'], edgeIds: ['se'], distance: 6, computationMs: 0, visitedNodes: 2 },
+      alternative: null,
+      onDestination: () => {},
+    })));
+  assert.match(html, /class="map-label endpoint-label is-destination-label align-right"/);
+  assert.match(html, /class="map-label endpoint-label align-left"/);
+});
+
+test('border-adjacent close endpoints fall back to vertical separation instead of overlapping into each other', () => {
+  const borderClose: Building = {
+    ...building,
+    floors: [{ ...building.floors[0], width: 1000, height: 600 }],
+    graph: {
+      nodes: [
+        { id: 'lw', name: 'West Lift', floor: 7, x: 106, y: 260, facility: true, category: 'elevator' },
+        { id: 'sw', name: 'West Stairs', floor: 7, x: 156, y: 260, facility: true, category: 'stairs' },
+        { id: 'au', name: 'Audio Studio', floor: 7, x: 813, y: 200, facility: true, category: 'shop' },
+        { id: 'ca', name: 'Camera Lab', floor: 7, x: 887, y: 200, facility: true, category: 'shop' },
+      ],
+      edges: [
+        { id: 'ls', from: 'lw', to: 'sw', kind: 'corridor', distance: 5, accessible: true, traversable: true, reviewed: true },
+        { id: 'ac', from: 'au', to: 'ca', kind: 'corridor', distance: 7, accessible: true, traversable: true, reviewed: true },
+      ],
+    },
+  };
+  const leftHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: borderClose },
+    createElement(HotelMap, {
+      floor: 7,
+      onFloor: () => {},
+      route: { status: 'found', mode: 'shortest', nodeIds: ['lw', 'sw'], edgeIds: ['ls'], distance: 5, computationMs: 0, visitedNodes: 2 },
+      alternative: null,
+      onDestination: () => {},
+    })));
+  assert.ok(leftHtml.includes('is-destination-label flip-below'));
+  assert.ok(!leftHtml.includes('is-destination-label align-left'));
+
+  const rightHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: borderClose },
+    createElement(HotelMap, {
+      floor: 7,
+      onFloor: () => {},
+      route: { status: 'found', mode: 'accessible', nodeIds: ['au', 'ca'], edgeIds: ['ac'], distance: 7, computationMs: 0, visitedNodes: 2 },
+      alternative: null,
+      onDestination: () => {},
+    })));
+  assert.ok(rightHtml.includes('is-destination-label flip-below'));
+});
+
+test('pickMenuClasses adds canvas-edge alignment and flip-above guards, and CSS composes label transforms cleanly', () => {
+  assert.equal(pickMenuClasses({ x: 25, y: 560 }, { width: 1000, height: 600 }), 'map-pick-menu align-left flip-above');
+  assert.equal(pickMenuClasses({ x: 960, y: 300 }, { width: 1000, height: 600 }), 'map-pick-menu align-right');
+  assert.equal(pickMenuClasses({ x: 500, y: 300 }, { width: 1000, height: 600 }), 'map-pick-menu');
+
+  const css = readFileSync(new URL('../src/concierge.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('--label-tx') && css.includes('--label-ty'));
+  assert.ok(css.includes('.map-pick-menu.flip-above'));
+  const scrollRule = css.match(/\.map-scroll\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.ok(scrollRule && !scrollRule.includes('justify-content: center'), '.map-scroll must use margin:auto instead of justify-content:center to avoid negative overflow');
+  const canvasRule = css.match(/\.map-canvas\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.ok(canvasRule.includes('flex-shrink: 0'), '.map-canvas must set flex-shrink: 0 when zoomed inside flex .map-scroll');
+});
+
+test('NODE_CATEGORIES includes library, office, shop, parking and Workspace honors ?est deterministically', () => {
+  for (const cat of ['library', 'office', 'shop', 'parking'] as const) {
+    assert.ok(NODE_CATEGORIES.includes(cat));
+  }
+  assert.equal(resolveBuiltInSample('mall', [])?.id, mallBuilding.id);
+  assert.equal(resolveBuiltInSample('mall', [mallBuilding.id]), undefined);
+  assert.equal(resolveBuiltInSample('campus', [mallBuilding.id])?.id, campusBuilding.id);
+});
+
+test('ResearchView falls back to shortest connections when accessible is empty, StartPointSheet hides disconnected rooms, and ALL_BUILT_IN_SAMPLES includes sampleBuilding', () => {
+  const shortestFound: RouteResult = { mode: 'shortest', status: 'found', nodeIds: ['a', 'b'], edgeIds: ['ab'], distance: 10, computationMs: 0, visitedNodes: 2 };
+  const accessibleBlocked: RouteResult = { mode: 'accessible', status: 'unreachable', nodeIds: [], edgeIds: [], distance: null, computationMs: 0, visitedNodes: 1 };
+  const accessibleFound: RouteResult = { mode: 'accessible', status: 'found', nodeIds: ['a', 'b'], edgeIds: ['ab'], distance: 10, computationMs: 0, visitedNodes: 2 };
+
+  const fallbackHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: building },
+    createElement(ResearchView, { routes: { shortest: shortestFound, accessible: accessibleBlocked }, mode: 'accessible', onBack: () => {} })));
+  assert.ok(fallbackHtml.includes('Inspect the selected route connections (Shortest route)'));
+  assert.ok(fallbackHtml.includes('<td>Main entry</td><td>Service desk</td>'));
+
+  const explicitShortestHtml = renderToStaticMarkup(createElement(BuildingContext.Provider, { value: building },
+    createElement(ResearchView, { routes: { shortest: shortestFound, accessible: accessibleFound }, mode: 'shortest', onBack: () => {} })));
+  assert.ok(explicitShortestHtml.includes('Inspect the selected route connections (Shortest route)'));
+
+  const qrHtml = renderToStaticMarkup(createElement(StartPointSheet, { building: sampleBuilding, onClose: () => {} }));
+  assert.ok(qrHtml.includes('Main entrance'));
+  assert.ok(qrHtml.includes('Public library'));
+  assert.ok(!qrHtml.includes('Records room'));
+
+  for (const b of [sampleBuilding, mallBuilding, campusBuilding]) {
+    assert.ok(ALL_BUILT_IN_SAMPLES.some(s => s.id === b.id));
+    assert.equal(isBuiltInSample(b.id), true);
+  }
+  assert.equal(isBuiltInSample('custom-building'), false);
+  assert.equal(resolveBuiltInSample('sample', [])?.id, sampleBuilding.id);
 });

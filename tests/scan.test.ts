@@ -141,4 +141,8 @@ test('manual connection rejects deleted targets, different floors and existing l
   assert.match(connectionError(b.graph,from.id,'other-floor',4)!,/existing nodes/);
   const edge=b.graph.edges[0];
   assert.match(connectionError(b.graph,edge.from,edge.to,4)!,/already have/);
+  const roomGraph={...b.graph,nodes:[{id:'j1',name:'Hall 1',floor:4,x:105,y:95},{id:'j2',name:'Hall 2',floor:4,x:305,y:95},{id:'r1',name:'Office',floor:4,x:205,y:95,facility:true,category:'room' as const}],edges:[{id:'blocked',from:'r1',to:'j1',kind:'corridor' as const,distance:1,accessible:false,traversable:false,reviewed:true}]};
+  assert.equal(connectionError(roomGraph,'r1','j2',4),null);
+  roomGraph.edges[0].traversable=true;
+  assert.match(connectionError(roomGraph,'r1','j2',4)!,/one corridor junction/);
 });

@@ -29,7 +29,9 @@ class RouteQueue {
     items[index] = entry;
   }
   pop(): QueueEntry | undefined {
-    const items = this.entries, first = items[0], last = items.pop();
+    const items = this.entries;
+    const first = items[0];
+    const last = items.pop();
     if (items.length && last) {
       let index = 0;
       while (index * 2 + 1 < items.length) {
@@ -45,6 +47,7 @@ class RouteQueue {
   }
 }
 
+// Memoize pre-flight geometry validation by structural graph signature so repeated route calls stay fast.
 const validationCache = new WeakMap<HotelGraph, { sig: string; errors: string[] }>();
 
 function graphSignature(graph: HotelGraph): string {
@@ -56,7 +59,11 @@ function graphSignature(graph: HotelGraph): string {
   for (let i = 0; i < graph.edges.length; i++) {
     const e = graph.edges[i];
     s += `${e.id},${e.from},${e.to},${e.distance},${e.kind},${e.traversable ? 1 : 0}`;
-    if (e.via?.length) for (let j = 0; j < e.via.length; j++) s += `,${e.via[j][0]}_${e.via[j][1]}`;
+    if (e.via?.length) {
+      for (let j = 0; j < e.via.length; j++) {
+        s += `,${e.via[j][0]}_${e.via[j][1]}`;
+      }
+    }
     s += ';';
   }
   if (graph.walkableAreas) s += `W:${Object.keys(graph.walkableAreas).join(',')};`;
@@ -64,7 +71,9 @@ function graphSignature(graph: HotelGraph): string {
     s += 'G:';
     for (const [k, g] of Object.entries(graph.clearanceGrids)) {
       let sum = 0;
-      for (let i = 0; i < g.cells.length; i++) sum = (sum * 31 + g.cells[i]) | 0;
+      for (let i = 0; i < g.cells.length; i++) {
+        sum = (sum * 31 + g.cells[i]) | 0;
+      }
       s += `${k}:${g.width}x${g.height}:${g.imageWidth}x${g.imageHeight}:${sum},`;
     }
   }
@@ -75,7 +84,10 @@ export function validateGraph(graph: HotelGraph): string[] {
   const sig = graphSignature(graph);
   const cached = validationCache.get(graph);
   if (cached && cached.sig === sig) return cached.errors;
-  const ids = new Set<string>(), edgeIds = new Set<string>(), errors: string[] = [];
+
+  const ids = new Set<string>();
+  const edgeIds = new Set<string>();
+  const errors: string[] = [];
   for (const node of graph.nodes) {
     if (ids.has(node.id)) errors.push(`Duplicate node: ${node.id}`);
     if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) errors.push(`Invalid coordinates: ${node.id}`);

@@ -78,3 +78,8 @@ test('empty and oversized AI results never replace the draft',()=>{
 test('AI scan cannot use an obstacle mask from a differently sized image',()=>{
   assert.throws(()=>aiGraphToDraft(fixture(),floor,{...grid,imageWidth:200}),/does not match/);
 });
+test('AI draft parser accepts expanded venue categories (library, office, shop, parking)',()=>{
+  const data={nodes:[{id:'h',name:'Concourse',x:150,y:150,category:'junction',destination:false},...(['library','office','shop','parking'] as const).map((category,i)=>({id:`n${i}`,name:`Dest ${category}`,x:250+i*150,y:150,category,destination:true}))],edges:[{from:'h',to:'n0',kind:'corridor',via:[]},{from:'h',to:'n1',kind:'corridor',via:[]},{from:'h',to:'n2',kind:'corridor',via:[]},{from:'h',to:'n3',kind:'corridor',via:[]}],notes:[]};
+  const result=aiGraphToDraft(data,floor,grid);
+  assert.deepEqual(result.nodes.slice(1).map(n=>n.category),['library','office','shop','parking']);
+});

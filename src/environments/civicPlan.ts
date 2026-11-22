@@ -1,4 +1,4 @@
-import type { FloorId, WalkableArea } from './types';
+import type { FloorId, WalkableArea } from '../types';
 
 export const SCALE = 20;
 export const SHEET_WIDTH_M = 60, SHEET_HEIGHT_M = 50;
