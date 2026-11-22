@@ -6,13 +6,14 @@ import { readFileSync } from 'node:fs';
 import { App } from '../src/App';
 import { HotelMap, pickMenuClasses } from '../src/HotelMap';
 import { FloorPlanStudio } from '../src/FloorPlanStudio';
-import { LocationPicker } from '../src/LocationPicker';
+import { LocationPicker, nextListScrollTop, normalizeWheelDelta } from '../src/LocationPicker';
 import { initialSetupStage, setupReadiness } from '../src/setupFlow';
 import { ALL_BUILT_IN_SAMPLES, BuildingContext, isBuiltInSample, resolveBuiltInSample, sampleBuilding, mallBuilding, campusBuilding, type Building } from '../src/buildings';
 import { NODE_CATEGORIES, type RouteResult } from '../src/types';
 import { Workspace, SystemLoader, formatDocumentTitle } from '../src/Workspace';
 import { ResearchView, buildResearchExport } from '../src/ResearchView';
 import { StartPointSheet } from '../src/StaffTools';
+import { parseTheme, resolveTheme, THEME_STORAGE_KEY } from '../src/theme';
 
 const building:Building={id:'office',name:'Civic Center',status:'ready',updatedAt:'2026-10-14T00:00:00.000Z',floors:[{id:7,name:'East wing',short:'E',description:'Uploaded floor plan',image:'data:image/png;base64,fixture',width:900,height:300,metersPerPixel:.1}],graph:{nodes:[{id:'a',name:'Main entry',floor:7,x:50,y:50,facility:true,category:'entrance'},{id:'b',name:'Service desk',floor:7,x:150,y:50,facility:true,category:'reception'}],edges:[{id:'ab',from:'a',to:'b',kind:'corridor',distance:10,accessible:true,traversable:true,reviewed:true}]}};
 test('default Civic Center sample renders 1200x1000 metric floor plan, Project AKAY brand and dynamic hero',()=>{
@@ -296,4 +297,47 @@ test('ResearchView falls back to shortest connections when accessible is empty, 
   }
   assert.equal(isBuiltInSample('custom-building'), false);
   assert.equal(resolveBuiltInSample('sample', [])?.id, sampleBuilding.id);
+});
+
+test('theme helpers resolve light/dark defaults, Workspace exposes Dark mode toggle, and anti-FOUC + dark CSS exist', () => {
+  assert.equal(THEME_STORAGE_KEY, 'project-akay-theme');
+  assert.equal(parseTheme('light'), 'light');
+  assert.equal(parseTheme('dark'), 'dark');
+  for (const invalid of ['', 'auto', null, undefined, 123]) {
+    assert.equal(parseTheme(invalid), null);
+  }
+
+  assert.equal(resolveTheme('light', true), 'light');
+  assert.equal(resolveTheme('dark', false), 'dark');
+  assert.equal(resolveTheme(null, true), 'dark');
+  assert.equal(resolveTheme(null, false), 'light');
+  assert.equal(resolveTheme('invalid', true), 'dark');
+
+  const workspaceHtml = renderToStaticMarkup(createElement(Workspace));
+  assert.ok(workspaceHtml.includes('class="workspace-theme-btn"'));
+  assert.ok(workspaceHtml.includes('aria-label="Dark mode"'));
+  assert.ok(workspaceHtml.includes('aria-pressed="false"'));
+
+  const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(indexHtml.includes('project-akay-theme'));
+  assert.ok(indexHtml.includes('name="color-scheme" content="light dark"'));
+
+  const themeCss = readFileSync(new URL('../src/theme.css', import.meta.url), 'utf8');
+  assert.ok(themeCss.includes(':root[data-theme="dark"]'));
+  assert.ok(themeCss.includes('color-scheme: dark'));
+});
+
+test('LocationPicker scroll helpers keep dropdown list navigation self-contained and CSS contains overscroll', () => {
+  assert.equal(normalizeWheelDelta(120, 0, 240), 120);
+  assert.equal(normalizeWheelDelta(3, 1, 240), 48);
+  assert.equal(normalizeWheelDelta(1, 2, 240), 240);
+
+  assert.equal(nextListScrollTop(100, 240, 150, 45), 100);
+  assert.equal(nextListScrollTop(100, 240, 60, 45), 60);
+  assert.equal(nextListScrollTop(100, 240, 320, 45), 125);
+
+  const css = readFileSync(new URL('../src/concierge.css', import.meta.url), 'utf8');
+  const listRule = css.match(/\.location-list\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.ok(listRule.includes('overflow-y: auto'));
+  assert.ok(listRule.includes('overscroll-behavior: contain'));
 });

@@ -287,6 +287,7 @@ export function App() {
               <form
                 onSubmit={event => {
                   event.preventDefault();
+                  if (document.activeElement?.closest('.location-popover')) return;
                   submit();
                 }}
               >

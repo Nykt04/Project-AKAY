@@ -9,7 +9,8 @@
       content="Project AKAY is an accessibility-aware indoor facility finder using Dijkstra's algorithm to compare shortest paths and BP 344 step-free indoor routes."
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#234e3c" />
+    <meta name="theme-color" content="#115e46" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://project-akay.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta property="og:type" content="website" />
@@ -40,6 +41,16 @@
         "description": "Project AKAY is an accessibility-aware indoor facility finder using Dijkstra's algorithm to compare shortest paths and BP 344 step-free indoor routes.",
         "isAccessibleForFree": true
       }
+    </script>
+    <script>
+      try {
+        var stored = localStorage.getItem('project-akay-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#09090b' : '#115e46');
+      } catch (e) {}
     </script>
   </head>
   <body>

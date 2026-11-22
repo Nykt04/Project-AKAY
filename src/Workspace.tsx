@@ -6,7 +6,10 @@ import { Prohibit } from '@phosphor-icons/react/dist/csr/Prohibit';
 import { QrCode } from '@phosphor-icons/react/dist/csr/QrCode';
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash';
+import { Sun } from '@phosphor-icons/react/dist/csr/Sun';
+import { Moon } from '@phosphor-icons/react/dist/csr/Moon';
 import { ClosuresDialog, StartPointSheet } from './StaffTools';
+import { applyTheme, readInitialTheme, readStoredTheme, type Theme } from './theme';
 import { readRouteParams } from './urlState';
 import { App } from './App';
 import { ALL_BUILT_IN_SAMPLES, BUILT_IN_SAMPLES, BuildingContext, deleteBuilding, isBuiltInSample, loadBuildings, resolveBuiltInSample, sampleBuilding, saveBuilding, type Building } from './buildings';
@@ -210,6 +213,24 @@ export function Workspace() {
     return !!est && !resolveBuiltInSample(est, deletedSamples);
   }),[error,setError]=useState('');
   const [saving,setSaving]=useState(false),[tool,setTool]=useState<'closures'|'codes'|null>(null);
+  const [theme, setTheme] = useState<Theme>(readInitialTheme);
+  useEffect(() => { applyTheme(theme); }, [theme]);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => {
+      if (readStoredTheme() === null) setTheme(e.matches ? 'dark' : 'light');
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const toggleTheme = () => {
+    setTheme(prev => {
+      const next: Theme = prev === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+      return next;
+    });
+  };
   const openTool=(next:'closures'|'codes')=>{setTool(next);if(toolsMenu.current)toolsMenu.current.open=false;};
   const toolsMenu=useRef<HTMLDetailsElement>(null);
   const current = ALL_BUILT_IN_SAMPLES.find(b => b.id === selected && !deletedSamples.includes(b.id))
@@ -345,6 +366,16 @@ export function Workspace() {
             <button className="secondary-button" onClick={()=>openTool('codes')}><QrCode size={16}/>Start-point QR codes</button>
           </>}
         </div></details>
+        <button
+          type="button"
+          className="workspace-theme-btn"
+          aria-label="Dark mode"
+          aria-pressed={theme === 'dark'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={toggleTheme}
+        >
+          {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+        </button>
       </div>
     </nav>
     {error&&<p className="workspace-error" role="alert">{error}</p>}

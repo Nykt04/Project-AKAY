@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Project AKAY · Carbon Neutral Dark Mode Token Layer
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #09090b;
+  --bg-surface: #111113;
+  --bg-inset: #18181b;
+  --bg-elevated: #222226;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --grid-line: rgba(255, 255, 255, 0.035);
+
+  --ink: #fafafa;
+  --ink-secondary: #d4d4d8;
+  --ink-muted: #a1a1aa;
+  --ink-subtle: #71717a;
+
+  --accent: #34d399;
+  --accent-fill: #0f6b4e;
+  --accent-fill-hover: #137e5c;
+  --accent-soft: rgba(52, 211, 153, 0.12);
+  --accent-border: rgba(52, 211, 153, 0.28);
+
+  --brass: #f59e0b;
+  --brass-soft: rgba(245, 158, 11, 0.12);
+  --brass-border: rgba(245, 158, 11, 0.30);
+
+  --danger: #f87171;
+  --danger-fill: #dc2626;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(248, 113, 113, 0.30);
+
+  --pressed: none;
+  --raised: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 16px 36px -8px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .workspace-theme-btn {
+  color: var(--brass);
+}
+
+:root[data-theme="dark"] .workspace-theme-btn:hover:not(:disabled) {
+  border-color: var(--brass-border);
+  color: #fbbf24;
+}
+
+:root[data-theme="dark"] .primary-button {
+  background: var(--accent-fill);
+  border-color: rgba(52, 211, 153, 0.25);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-theme="dark"] .primary-button:hover:not(:disabled) {
+  background: var(--accent-fill-hover);
+}
+
+:root[data-theme="dark"] .floor-image {
+  filter: brightness(0.92) contrast(1.03);
+}
+
+:root[data-theme="dark"] .map-label.endpoint-label {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 0 2px #111113;
+}
+
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] select option,
+:root[data-theme="dark"] select optgroup {
+  background: var(--bg-elevated);
+  color: var(--ink);
+}
+
+@media print {
+  :root[data-theme="dark"],
+  :root[data-theme="dark"] body {
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+
+  :root[data-theme="dark"] .staff-dialog.qr-dialog,
+  :root[data-theme="dark"] .staff-dialog.qr-dialog > header,
+  :root[data-theme="dark"] .qr-card {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  :root[data-theme="dark"] .qr-card figcaption small {
+    color: #52525b !important;
+  }
+}

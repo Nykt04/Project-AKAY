@@ -10,6 +10,7 @@ import "./usability.css";
 import "./setup.css";
 import "./features.css";
 import "./concierge.css";
+import "./theme.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
