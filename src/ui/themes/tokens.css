@@ -1,0 +1,272 @@
+/*
+ * Project AKAY — Accessible Neumorphism Design Tokens (Phase 3)
+ *
+ * Scoped under `.akay-ds` and `[data-akay-theme]` so the v2 design system
+ * coexists cleanly with legacy styles until Phase 4 UI cutover.
+ * Every hex value matches `src/ui/themes/palette.ts` (enforced by Vitest).
+ */
+
+.akay-ds,
+[data-akay-theme='light'] {
+  color-scheme: light;
+
+  /* Core palette (Light — WCAG 2.1 AA verified) */
+  --bg: #E6EBF2;
+  --surface: #E6EBF2;
+  --surface-inset: #DCE3EC;
+  --text: #1F2933;
+  --text-muted: #4A5568;
+  --accent: #115E46;
+  --accent-contrast: #FFFFFF;
+  --shadow-light: #FFFFFF;
+  --shadow-dark: #B8C0CC;
+  --border-interactive: #6E7B8F;
+  --border-subtle: #758296;
+  --focus-ring: #0B4F9E;
+  --danger: #B42318;
+  --danger-contrast: #FFFFFF;
+  --danger-bg: #FCE8E6;
+  --warning: #8A5A00;
+  --warning-contrast: #FFFFFF;
+  --warning-bg: #FEF3D6;
+  --disabled-bg: #D8DFE9;
+  --disabled-text: #4A5568;
+
+  /* Flat, non-neumorphic map route tokens (over white CAD plans) */
+  --route-stepfree: #0F5A43;
+  --route-shortest: #4C1D95;
+  --route-halo: #FFFFFF;
+  --route-focus: #9A3412;
+  --route-closed: #B42318;
+
+  /* Dual-shadow Neumorphism scale (light top-left, dark bottom-right) */
+  --shadow-raised-sm: -3px -3px 6px var(--shadow-light), 3px 3px 6px var(--shadow-dark);
+  --shadow-raised-md: -6px -6px 12px var(--shadow-light), 6px 6px 12px var(--shadow-dark);
+  --shadow-raised-lg: -10px -10px 20px var(--shadow-light), 10px 10px 20px var(--shadow-dark);
+  --shadow-inset-sm: inset -2px -2px 5px var(--shadow-light), inset 2px 2px 5px var(--shadow-dark);
+  --shadow-inset-md: inset -4px -4px 9px var(--shadow-light), inset 4px 4px 9px var(--shadow-dark);
+  --shadow-inset-lg: inset -7px -7px 14px var(--shadow-light), inset 7px 7px 14px var(--shadow-dark);
+
+  /* Accessible boundary rule: never shadow alone */
+  --border-width-interactive: 1.5px;
+  --border-width-selected: 2px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Radius scale (12 / 16 / 24) */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Touch target accessibility minimum */
+  --touch-min: 44px;
+  --touch-gap: 8px;
+
+  /* Typography (16px min body; self-hosted Atkinson Hyperlegible) */
+  --font-sans: 'Atkinson Hyperlegible', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, monospace;
+  --text-sm: 0.9375rem; /* 15px metadata/badges */
+  --text-base: 1rem;    /* 16px minimum body */
+  --text-md: 1.125rem;  /* 18px subheadings / route metrics */
+  --text-lg: 1.25rem;   /* 20px card/section headings */
+  --text-xl: 1.5rem;    /* 24px view headings */
+  --text-2xl: 1.875rem; /* 30px page title */
+  --leading-tight: 1.25;
+  --leading-base: 1.5;
+
+  /* Purposeful motion (150-300ms) */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-akay-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #1C222B;
+  --surface: #1C222B;
+  --surface-inset: #151A22;
+  --text: #F0F4F8;
+  --text-muted: #A8B5C7;
+  --accent: #34D399;
+  --accent-contrast: #071F17;
+  --shadow-light: #28313E;
+  --shadow-dark: #0F1319;
+  --border-interactive: #7A899E;
+  --border-subtle: #6E7D91;
+  --focus-ring: #7CC4FA;
+  --danger: #FF857D;
+  --danger-contrast: #210705;
+  --danger-bg: #3A1919;
+  --warning: #F2B84B;
+  --warning-contrast: #1F1400;
+  --warning-bg: #36270B;
+  --disabled-bg: #232A35;
+  --disabled-text: #9AA8BC;
+
+  --route-stepfree: #0F5A43;
+  --route-shortest: #4C1D95;
+  --route-halo: #FFFFFF;
+  --route-focus: #9A3412;
+  --route-closed: #B42318;
+
+  --shadow-raised-sm: -3px -3px 6px var(--shadow-light), 3px 3px 6px var(--shadow-dark);
+  --shadow-raised-md: -6px -6px 12px var(--shadow-light), 6px 6px 12px var(--shadow-dark);
+  --shadow-raised-lg: -10px -10px 20px var(--shadow-light), 10px 10px 20px var(--shadow-dark);
+  --shadow-inset-sm: inset -2px -2px 5px var(--shadow-light), inset 2px 2px 5px var(--shadow-dark);
+  --shadow-inset-md: inset -4px -4px 9px var(--shadow-light), inset 4px 4px 9px var(--shadow-dark);
+  --shadow-inset-lg: inset -7px -7px 14px var(--shadow-light), inset 7px 7px 14px var(--shadow-dark);
+  --border-width-interactive: 1.5px;
+  --border-width-selected: 2px;
+}
+
+[data-akay-theme='high-contrast'] {
+  color-scheme: light;
+
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-inset: #F2F4F7;
+  --text: #000000;
+  --text-muted: #1F2933;
+  --accent: #004D36;
+  --accent-contrast: #FFFFFF;
+  --shadow-light: none;
+  --shadow-dark: none;
+  --border-interactive: #000000;
+  --border-subtle: #000000;
+  --focus-ring: #0000CC;
+  --danger: #8A0000;
+  --danger-contrast: #FFFFFF;
+  --danger-bg: #FFF0F0;
+  --warning: #6B4300;
+  --warning-contrast: #FFFFFF;
+  --warning-bg: #FFF8E1;
+  --disabled-bg: #E6E9EE;
+  --disabled-text: #1F2933;
+
+  --route-stepfree: #004D36;
+  --route-shortest: #311073;
+  --route-halo: #FFFFFF;
+  --route-focus: #8A2800;
+  --route-closed: #8A0000;
+
+  /* High-contrast removes all soft shadows and enforces crisp 2px solid borders */
+  --shadow-raised-sm: none;
+  --shadow-raised-md: none;
+  --shadow-raised-lg: none;
+  --shadow-inset-sm: none;
+  --shadow-inset-md: none;
+  --shadow-inset-lg: none;
+  --border-width-interactive: 2px;
+  --border-width-selected: 3px;
+  --duration-fast: 0ms;
+  --duration-base: 0ms;
+}
+
+@media (prefers-contrast: more) {
+  .akay-ds:not([data-akay-theme='light']):not([data-akay-theme='dark']) {
+    --shadow-raised-sm: none;
+    --shadow-raised-md: none;
+    --shadow-raised-lg: none;
+    --shadow-inset-sm: none;
+    --shadow-inset-md: none;
+    --shadow-inset-lg: none;
+    --border-width-interactive: 2px;
+  }
+}
+
+@media (forced-colors: active) {
+  .akay-ds {
+    --shadow-raised-sm: none;
+    --shadow-raised-md: none;
+    --shadow-raised-lg: none;
+    --shadow-inset-sm: none;
+    --shadow-inset-md: none;
+    --shadow-inset-lg: none;
+    --border-interactive: ButtonText;
+    --focus-ring: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akay-ds,
+  .akay-ds *,
+  .akay-ds *::before,
+  .akay-ds *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Base typography & browser surface theming */
+.akay-ds {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  caret-color: var(--accent);
+  scrollbar-color: var(--border-interactive) var(--surface-inset);
+  -webkit-font-smoothing: antialiased;
+}
+
+.akay-ds,
+.akay-ds *,
+.akay-ds *::before,
+.akay-ds *::after {
+  box-sizing: border-box;
+}
+
+.akay-ds ::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.akay-ds a {
+  color: var(--accent);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+}
+
+.akay-ds .akay-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Universal 3px focus ring visible across raised, inset, light, dark, and high-contrast */
+.akay-ds :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.akay-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

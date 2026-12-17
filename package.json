@@ -11,10 +11,15 @@
     "preview": "vite preview",
     "test:sites": "node --test tests/sites-worker.test.mjs",
     "benchmark": "tsx scripts/benchmark-routing.ts",
+    "benchmark:v2": "tsx scripts/benchmark-v2.ts",
+    "check:contrast": "tsx scripts/check-contrast.ts",
     "test": "tsx --test tests/routing.test.ts tests/scan.test.ts tests/building-ui.test.ts tests/aiGraph.test.ts tests/ai-scan-api.test.mjs tests/office-routing.test.ts tests/mall-establishment.test.ts tests/campus-establishment.test.ts",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/geist": "^5.3.0",
     "@fontsource/inria-serif": "^5.3.0",
     "@gsap/react": "^2.1.2",
@@ -25,12 +30,15 @@
     "react-dom": "19.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.66.0",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "5.0.4",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "6.4.2"
+    "vite": "6.4.2",
+    "vitest": "^3.2.4"
   }
 }
