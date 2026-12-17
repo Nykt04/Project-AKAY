@@ -1,0 +1,393 @@
+/* Project AKAY — Floor Plan Editor (Phase 5: tablet >= 768px -> desktop, responsive fallback below) */
+
+.akay-ed {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.akay-ed__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-bottom: var(--border-width-interactive) solid var(--border-interactive);
+  box-shadow: var(--shadow-raised-sm);
+  z-index: 20;
+}
+
+.akay-ed__brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap);
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.akay-ed__name-input {
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 320px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 700;
+  box-shadow: var(--shadow-inset-sm);
+}
+
+.akay-ed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.akay-ed__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border-subtle);
+}
+
+.akay-ed__floor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+.akay-ed__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-interactive);
+  background: var(--surface-inset);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.akay-ed__pill--ok {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.akay-ed__pill--warn {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.akay-ed__pill--err {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Main workspace: stacked on narrow phones, 2-pane on tablet (>= 768px) and desktop */
+.akay-ed__workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.akay-ed__canvas-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 440px;
+  padding: var(--space-4);
+  gap: var(--space-3);
+  background: var(--surface-inset);
+}
+
+.akay-ed__stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--bg);
+  box-shadow: var(--shadow-inset-md);
+}
+
+.akay-ed__stage {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  user-select: none;
+}
+
+.akay-ed__stage--crosshair {
+  cursor: crosshair;
+}
+
+.akay-ed__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-interactive);
+  background: #FFFFFF;
+}
+
+.akay-ed__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.akay-ed__svg-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.akay-ed__nodes-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.akay-ed__node-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.akay-ed__node-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  border: 2px solid #FFFFFF;
+  background: #1F2933;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.akay-ed__node-btn--selected .akay-ed__node-dot {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.akay-ed__node-btn--pending .akay-ed__node-dot {
+  background: var(--route-focus);
+  color: #FFFFFF;
+}
+
+/* Right inspector panel */
+.akay-ed__inspector {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border-top: var(--border-width-interactive) solid var(--border-interactive);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
+}
+
+.akay-ed__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.akay-ed__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.akay-ed__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.akay-ed__label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.akay-ed__input,
+.akay-ed__select {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  box-shadow: var(--shadow-inset-sm);
+}
+
+.akay-ed__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface-inset);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.akay-ed__check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.akay-ed__compliance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--accent);
+  background: var(--surface-inset);
+}
+
+.akay-ed__compliance--fail {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.akay-ed__compliance--advisory {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.akay-ed__compliance-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.akay-ed__issue-btn {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  box-shadow: var(--shadow-raised-sm);
+}
+
+.akay-ed__issue-btn--error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.akay-ed__issue-btn--warning {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.akay-ed__empty-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-8);
+  max-width: 440px;
+}
+
+.akay-ed__cal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--focus-ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised-sm);
+}
+
+@media (min-width: 768px) {
+  .akay-ed__workspace {
+    grid-template-columns: minmax(0, 1fr) 390px;
+    height: calc(100dvh - 134px);
+    overflow: hidden;
+  }
+  .akay-ed__canvas-col {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .akay-ed__inspector {
+    min-height: 0;
+    border-top: 0;
+    border-left: var(--border-width-interactive) solid var(--border-interactive);
+  }
+}
+
+@media (min-width: 1120px) {
+  .akay-ed__workspace {
+    grid-template-columns: minmax(0, 1fr) 430px;
+  }
+}

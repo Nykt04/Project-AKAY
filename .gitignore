@@ -10,3 +10,5 @@ dist/
 .impeccable/
 .openai/
 .superpowers/
+test-results/
+playwright-report/

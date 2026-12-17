@@ -1,0 +1,315 @@
+/* Project AKAY — Mobile-First (360-430px) -> Tablet -> Desktop Shell */
+
+.akay-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.akay-skip-links {
+  position: absolute;
+  top: -120px;
+  left: var(--space-3);
+  z-index: 60;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.akay-skip-links a:focus {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  min-height: var(--touch-min);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+  text-decoration: none;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Compact 56px single-row header on mobile (360-430px) */
+.akay-header {
+  flex: none;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border-bottom: var(--border-width-interactive) solid var(--border-interactive);
+  box-shadow: var(--shadow-raised-sm);
+  z-index: 25;
+}
+
+.akay-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.akay-header__logo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.akay-header__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+  white-space: nowrap;
+  display: none;
+}
+
+.akay-header__select {
+  flex: 1;
+  min-width: 0;
+  max-width: 240px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 700;
+  box-shadow: var(--shadow-inset-sm);
+  cursor: pointer;
+}
+
+.akay-header__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--touch-gap);
+}
+
+/* Workspace canvas: full-screen map + bottom sheet on mobile */
+.akay-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.akay-canvas {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* Mobile bottom sheet dock */
+.akay-mobile-dock {
+  flex: none;
+  z-index: 20;
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.akay-mobile-dock .akay-sheet {
+  border-bottom: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+.akay-mobile-dock .akay-sheet--collapsed {
+  max-height: 112px;
+}
+
+.akay-mobile-dock .akay-sheet--half {
+  max-height: 46dvh;
+}
+
+.akay-mobile-dock .akay-sheet--full {
+  max-height: 78dvh;
+}
+
+.akay-desktop-panel {
+  display: none;
+}
+
+.akay-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* From / To inputs + swap row */
+.akay-route-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.akay-route-inputs__row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--touch-gap);
+}
+
+.akay-route-inputs__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.akay-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.akay-compare-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.akay-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.akay-section-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.akay-onboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-width-interactive) solid var(--accent);
+  background: var(--surface-inset);
+  box-shadow: var(--shadow-inset-sm);
+}
+
+.akay-onboard__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.akay-onboard__list {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.akay-multi-floor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface-inset);
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.akay-toast-rack {
+  position: fixed;
+  top: 70px;
+  left: var(--space-3);
+  right: var(--space-3);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.akay-toast-rack > * {
+  pointer-events: auto;
+  max-width: 520px;
+  margin-left: auto;
+}
+
+.akay-share-url {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-width-interactive) solid var(--border-interactive);
+  background: var(--surface-inset);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.akay-mobile-legend {
+  display: block;
+}
+
+@media (min-width: 520px) {
+  .akay-header__title {
+    display: block;
+  }
+  .akay-header__select {
+    max-width: 300px;
+  }
+}
+
+/* Desktop side panel (>= 900px) */
+@media (min-width: 900px) {
+  .akay-header {
+    padding: var(--space-2) var(--space-5);
+  }
+  .akay-main {
+    flex-direction: row;
+  }
+  .akay-mobile-dock {
+    display: none;
+  }
+  .akay-desktop-panel {
+    display: flex;
+    flex-direction: column;
+    width: 410px;
+    flex: none;
+    height: 100%;
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--surface);
+    border-right: var(--border-width-interactive) solid var(--border-interactive);
+    box-shadow: var(--shadow-raised-md);
+    z-index: 15;
+  }
+  .akay-mobile-legend {
+    display: none;
+  }
+}

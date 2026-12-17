@@ -44,12 +44,23 @@
     </script>
     <script>
       try {
+        var urlTheme = new URLSearchParams(window.location.search).get('theme');
         var stored = localStorage.getItem('project-akay-theme');
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'light');
-        document.documentElement.dataset.theme = theme;
+        var prefersContrast = window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches;
+        var pick = urlTheme || stored;
+        var akayTheme =
+          pick === 'light' || pick === 'dark' || pick === 'high-contrast'
+            ? pick
+            : prefersContrast
+              ? 'high-contrast'
+              : prefersDark
+                ? 'dark'
+                : 'light';
+        document.documentElement.dataset.akayTheme = akayTheme;
+        document.documentElement.dataset.theme = akayTheme === 'dark' ? 'dark' : 'light';
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#09090b' : '#115e46');
+        if (meta) meta.setAttribute('content', akayTheme === 'dark' ? '#1C222B' : akayTheme === 'high-contrast' ? '#FFFFFF' : '#E6EBF2');
       } catch (e) {}
     </script>
   </head>

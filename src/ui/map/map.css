@@ -1,0 +1,222 @@
+/* Full-screen accessible SVG wayfinding map canvas */
+
+.akay-map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  overflow: hidden;
+  background: var(--surface-inset);
+  touch-action: none;
+  user-select: none;
+}
+
+.akay-map__viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+
+.akay-map__viewport--panning {
+  cursor: grabbing;
+}
+
+.akay-map__stage {
+  position: relative;
+  transform-origin: center center;
+  transition: transform var(--duration-base) var(--ease-out);
+  will-change: transform;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.akay-map__stage--dragging {
+  transition: none;
+}
+
+.akay-map__plan-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-interactive);
+  background: #FFFFFF;
+  pointer-events: none;
+}
+
+[data-akay-theme='dark'] .akay-map__plan-img {
+  filter: brightness(0.93) contrast(1.03);
+}
+
+.akay-map__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Purposeful 240ms route reveal (disabled automatically under prefers-reduced-motion) */
+@keyframes akay-route-draw {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.akay-map__route-active {
+  animation: akay-route-draw 240ms var(--ease-out);
+}
+
+/* Semantic HTML facility pins (>= 44x44px hit halo, crisp visual badge) */
+.akay-map__pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.akay-map__pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.akay-map__pin-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  border: 2px solid #FFFFFF;
+  background: #1F2933;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.akay-map__pin--start .akay-map__pin-dot {
+  background: var(--route-stepfree);
+  min-width: 28px;
+  height: 28px;
+}
+
+.akay-map__pin--end .akay-map__pin-dot {
+  background: var(--route-focus);
+  min-width: 28px;
+  height: 28px;
+}
+
+.akay-map__pin--selected .akay-map__pin-dot {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.akay-map__pin-label {
+  position: absolute;
+  top: calc(50% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1F2933;
+  border: 1.5px solid #4A5568;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Floating map controls (top-right, >= 44x44px targets with 8px gap) */
+.akay-map__controls {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+/* Floating floor badge + multi-floor jump notice (top-left) */
+.akay-map__hud-left {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: 68px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.akay-map__hud-left > * {
+  pointer-events: auto;
+}
+
+/* Pin action popover (anchored cleanly at bottom-center of map area) */
+.akay-map__pin-bar {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-interactive);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-raised-lg);
+}
+
+.akay-map__pin-bar-title {
+  font-weight: 700;
+  font-size: var(--text-base);
+}
+
+.akay-map__pin-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--touch-gap);
+}
+
+.akay-map__legend-dock {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 10;
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .akay-map__legend-dock {
+    display: block;
+  }
+}
