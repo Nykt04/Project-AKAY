@@ -51,39 +51,71 @@ export function SearchInput({
   const hintId = `${inputId}-hint`;
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const suppressBlurRef = useRef(false);
 
   const [open, setOpen] = useState(false);
+  const [isFiltering, setIsFiltering] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const openRef = useRef(open);
+  openRef.current = open;
 
   useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (ev: globalThis.PointerEvent) => {
+    if (!open) {
+      suppressBlurRef.current = false;
+      setIsFiltering(false);
+      return;
+    }
+    const onOutsidePointerDown = (ev: globalThis.PointerEvent | globalThis.MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(ev.target as Node)) {
+        suppressBlurRef.current = false;
         setOpen(false);
       }
     };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    const onPointerEnd = () => {
+      if (!suppressBlurRef.current) return;
+      suppressBlurRef.current = false;
+      // Keep input focused after scrollbar drag so Escape, Arrow keys, and Tab keep working.
+      if (openRef.current && document.activeElement !== inputRef.current) {
+        inputRef.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener('pointerdown', onOutsidePointerDown);
+    document.addEventListener('mousedown', onOutsidePointerDown);
+    window.addEventListener('pointerup', onPointerEnd);
+    window.addEventListener('mouseup', onPointerEnd);
+    return () => {
+      document.removeEventListener('pointerdown', onOutsidePointerDown);
+      document.removeEventListener('mousedown', onOutsidePointerDown);
+      window.removeEventListener('pointerup', onPointerEnd);
+      window.removeEventListener('mouseup', onPointerEnd);
+    };
   }, [open]);
 
   const handleContainerBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (suppressBlurRef.current) return;
     if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
       setOpen(false);
     }
   };
 
   const filtered = useMemo(() => {
-    const q = value.trim().toLowerCase();
-    if (!q) return options.slice(0, 8);
-    return options
-      .filter(o => o.label.toLowerCase().includes(q) || (o.meta?.toLowerCase().includes(q) ?? false))
-      .slice(0, 8);
-  }, [options, value]);
+    const q = isFiltering ? value.trim().toLowerCase() : '';
+    if (!q) return options;
+    return options.filter(
+      o => o.label.toLowerCase().includes(q) || (o.meta?.toLowerCase().includes(q) ?? false),
+    );
+  }, [options, value, isFiltering]);
 
   const safeIndex = filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : -1;
   const activeOptionId = open && safeIndex >= 0 ? `${listboxId}-opt-${filtered[safeIndex].id}` : undefined;
 
+  useEffect(() => {
+    if (!open || !activeOptionId) return;
+    document.getElementById(activeOptionId)?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeOptionId]);
+
   const commit = (option: SearchOption) => {
+    suppressBlurRef.current = false;
     onSelect(option);
     setOpen(false);
   };
@@ -150,6 +182,7 @@ export function SearchInput({
           disabled={disabled}
           onFocus={() => !disabled && setOpen(true)}
           onChange={e => {
+            setIsFiltering(true);
             onChange(e.target.value);
             setOpen(true);
             setActiveIndex(0);
@@ -162,6 +195,7 @@ export function SearchInput({
             label={`Clear ${label}`}
             icon={<X size={18} weight="bold" />}
             onClick={() => {
+              setIsFiltering(true);
               onChange('');
               onClear?.();
               inputRef.current?.focus();
@@ -171,7 +205,19 @@ export function SearchInput({
       </div>
 
       {open && !disabled && (
-        <ul id={listboxId} role="listbox" aria-label={`${label} suggestions`} className="akay-listbox">
+        <ul
+          id={listboxId}
+          role="listbox"
+          tabIndex={-1}
+          aria-label={`${label} suggestions`}
+          className="akay-listbox"
+          onMouseDown={() => {
+            suppressBlurRef.current = true;
+          }}
+          onPointerDown={() => {
+            suppressBlurRef.current = true;
+          }}
+        >
           {filtered.length === 0 ? (
             <li className="akay-listbox__empty" role="status">
               No matching locations. Try a room, floor, or entrance name.

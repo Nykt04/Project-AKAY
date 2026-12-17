@@ -230,4 +230,41 @@ test.describe('Phase 6: Keyboard-only walkthrough (0 mouse clicks)', () => {
       await expect(viewUrlBtn).toBeFocused();
     });
   }
+
+  test('Desktop 1280px: clicking and dragging From/To dropdown scrollbar keeps listbox open', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/?plan=civic');
+    await waitForWayfindingReady(page);
+    await dismissOnboardingIfVisible(page);
+
+    for (const inputSel of ['#akay-from-input', '#akay-to-input']) {
+      const input = page.locator(inputSel);
+      await input.click();
+
+      const listbox = page.locator(`${inputSel}-listbox`);
+      await expect(listbox).toBeVisible();
+
+      const metrics = await listbox.evaluate(el => ({
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        optionCount: el.querySelectorAll('[role="option"]').length,
+      }));
+      expect(metrics.optionCount).toBeGreaterThan(8);
+      expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+
+      // Click and drag on the native right-edge vertical scrollbar track
+      const box = (await listbox.boundingBox())!;
+      const scrollbarX = box.x + box.width - 4;
+      await page.mouse.move(scrollbarX, box.y + 30);
+      await page.mouse.down();
+      await page.mouse.move(scrollbarX, box.y + box.height - 30, { steps: 5 });
+      await expect(listbox).toBeVisible();
+      await page.mouse.up();
+      await expect(listbox).toBeVisible();
+
+      // Clicking outside closes the dropdown cleanly
+      await page.locator('.akay-header__title').click();
+      await expect(listbox).toBeHidden();
+    }
+  });
 });
